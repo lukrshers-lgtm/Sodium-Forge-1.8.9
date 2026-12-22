@@ -4,6 +4,7 @@ import net.caffeinemc.mods.sodium.client.model.quad.BakedQuadView;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFlags;
 import net.caffeinemc.mods.sodium.client.util.ModelQuadUtil;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.EnumFacing;
 import org.spongepowered.asm.mixin.Final;
@@ -15,17 +16,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Bridges the vanilla 1.8.9 {@link BakedQuad} into sodium's {@link BakedQuadView} API.
+ * Bridges the vanilla 1.8.9 BakedQuad into sodium's BakedQuadView API.
  *
- * <p>MCP 1.8.9 divergence: the reference hooks {@code TexturedBakedQuad} to resolve a sprite. 1.8.9's
- * {@code BakedQuad} stores no sprite reference, so {@link #getSprite()} returns null (callers that need a
+ * <p>MCP 1.8.9 divergence: the reference hooks TexturedBakedQuad to resolve a sprite. 1.8.9's
+ * BakedQuad stores no sprite reference, so getSprite() returns null (callers that need a
  * sprite resolve it through other means, e.g. the model or the atlas).</p>
  */
-@Mixin(targets = "net.minecraft.client.renderer.block.model.BakedQuad")
+@Mixin(BakedQuad.class)
 public abstract class BakedQuadMixin implements BakedQuadView {
     @Shadow
     @Final
-    protected EnumFacing face; // MCP 1.8.9: "face" is the light face (the reference's "direction" field)
+    protected EnumFacing face;
 
     @Shadow
     @Final
@@ -51,7 +52,6 @@ public abstract class BakedQuadMixin implements BakedQuadView {
     private void init(int[] is, int i, EnumFacing direction, CallbackInfo ci) {
         this.normal = this.calculateNormal();
         this.normalFace = ModelQuadFacing.fromPackedNormal(this.normal);
-
         this.flags = ModelQuadFlags.getQuadFlags(this, direction);
     }
 
@@ -87,8 +87,6 @@ public abstract class BakedQuadMixin implements BakedQuadView {
 
     @Override
     public TextureAtlasSprite getSprite() {
-        // MCP 1.8.9: no sprite field on BakedQuad (TexturedBakedQuad is 1.12+); sprite resolution happens
-        // through the model/atlas instead.
         return null;
     }
 
