@@ -4,7 +4,6 @@ import net.caffeinemc.mods.sodium.client.model.quad.BakedQuadView;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFacing;
 import net.caffeinemc.mods.sodium.client.model.quad.properties.ModelQuadFlags;
 import net.caffeinemc.mods.sodium.client.util.ModelQuadUtil;
-import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.EnumFacing;
 import org.spongepowered.asm.mixin.Final;
@@ -22,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code BakedQuad} stores no sprite reference, so {@link #getSprite()} returns null (callers that need a
  * sprite resolve it through other means, e.g. the model or the atlas).</p>
  */
-@Mixin(BakedQuad.class)
+@Mixin(targets = "net.minecraft.client.renderer.block.model.BakedQuad")
 public abstract class BakedQuadMixin implements BakedQuadView {
     @Shadow
     @Final
