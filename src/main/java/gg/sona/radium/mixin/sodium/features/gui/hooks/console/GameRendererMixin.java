@@ -16,7 +16,18 @@ public class GameRendererMixin {
     @Shadow
     private Minecraft mc;
 
-    @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", remap = false, shift = At.Shift.AFTER))
+    // Forge, OptiFine, and client mods can alter updateCameraAndRender.
+    // These overlays are optional, so a missing hook must not abort startup.
+    @Inject(
+        method = "updateCameraAndRender",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V",
+            remap = false,
+            shift = At.Shift.AFTER
+        ),
+        require = 0
+    )
     private void onRender(float tickDelta, long nanoTime, CallbackInfo ci) {
         this.mc.mcProfiler.startSection("sodium_console_overlay");
 
@@ -25,7 +36,16 @@ public class GameRendererMixin {
         this.mc.mcProfiler.endSection();
     }
 
-    @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiIngame;func_175180_a(F)V", remap = false, shift = At.Shift.AFTER))
+    @Inject(
+        method = "updateCameraAndRender",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiIngame;func_175180_a(F)V",
+            remap = false,
+            shift = At.Shift.AFTER
+        ),
+        require = 0
+    )
     private void onRenderTwo(float tickDelta, long nanoTime, CallbackInfo ci) {
         if (!this.mc.gameSettings.showDebugInfo) {
             this.mc.mcProfiler.startSection("radium_fps_overlay");
