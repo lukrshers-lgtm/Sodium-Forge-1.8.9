@@ -36,10 +36,17 @@ jobs:
           key: sodium-forge-gradle-${{ hashFiles('build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: sodium-forge-gradle-
 
-      - name: Build Forge mod
+      # ForgeGradle 2.1's setupCIWorkspace does not reliably materialize
+      # the local forgeBin artifact needed by :compileJava on a clean runner.
+      # setupDecompWorkspace generates the local Forge binary/source artifacts
+      # before Gradle resolves the forgeGradleMc compile classpath.
+      - name: Set up Forge 1.8.9 development workspace
         run: |
           chmod +x gradlew
-          ./gradlew setupCIWorkspace build shadowJar --stacktrace --no-daemon
+          ./gradlew setupDecompWorkspace --stacktrace --no-daemon
+
+      - name: Build Forge mod
+        run: ./gradlew build shadowJar --stacktrace --no-daemon
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
