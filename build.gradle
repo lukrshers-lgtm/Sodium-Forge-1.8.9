@@ -199,6 +199,16 @@ task shrinkFastutil(type: JavaExec) {
 }
 
 shadowJar {
+    // The release artifact is shadowJar (not the plain jar task), so its
+    // manifest must explicitly carry the Forge/Mixin bootstrap attributes.
+    // Without these, Forge never discovers MixinTweaker and Radium stays inert.
+    manifest {
+        attributes(
+            'TweakClass'  : 'org.spongepowered.asm.launch.MixinTweaker',
+            'TweakOrder'  : '0',
+            'MixinConfigs': 'radium-forge.mixins.json'
+        )
+    }
     configurations       = [project.configurations.shade]
     dependsOn shrinkFastutil
     from shrinkFastutil
